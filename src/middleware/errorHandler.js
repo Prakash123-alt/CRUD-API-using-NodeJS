@@ -1,25 +1,25 @@
 const errorHandler = (err, req, res, next) => {
   console.error(err.stack);
 
-  // Mongoose validation error
-  if (err.name === "ValidationError") {
-    const messages = Object.values(err.errors).map((e) => e.message);
+  // Sequelize validation error
+  if (err.name === "SequelizeValidationError") {
+    const messages = err.errors.map((e) => e.message);
     return res.status(400).json({ success: false, errors: messages });
   }
 
-  // Mongoose duplicate key error
-  if (err.code === 11000) {
-    const field = Object.keys(err.keyValue).join(", ");
+  // Sequelize unique constraint error (duplicate key)
+  if (err.name === "SequelizeUniqueConstraintError") {
+    const fields = err.errors.map((e) => e.path).join(", ");
     return res
       .status(409)
-      .json({ success: false, message: `Duplicate value for: ${field}` });
+      .json({ success: false, message: `Duplicate value for: ${fields}` });
   }
 
-  // Mongoose bad ObjectId
-  if (err.name === "CastError" && err.kind === "ObjectId") {
+  // Sequelize database error (e.g. bad query)
+  if (err.name === "SequelizeDatabaseError") {
     return res
       .status(400)
-      .json({ success: false, message: "Invalid student ID format" });
+      .json({ success: false, message: "Invalid database operation" });
   }
 
   res

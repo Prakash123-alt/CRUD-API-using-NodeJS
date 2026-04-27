@@ -1,6 +1,6 @@
 # Student CRUD API
 
-A RESTful API built with **Node.js**, **Express.js**, and **MongoDB (Mongoose)** to perform CRUD operations on student data.
+A RESTful API built with **Node.js**, **Express.js**, and **MySQL (Sequelize)** to perform CRUD operations on student data.
 
 ## Features
 
@@ -17,13 +17,13 @@ A RESTful API built with **Node.js**, **Express.js**, and **MongoDB (Mongoose)**
 ```
 src/
 ├── config/
-│   └── db.js              # MongoDB connection
+│   └── db.js              # MySQL connection
 ├── controllers/
 │   └── studentController.js  # CRUD logic
 ├── middleware/
 │   └── errorHandler.js    # Global error handler
 ├── models/
-│   └── Student.js         # Mongoose schema
+│   └── Student.js         # Sequelize model
 ├── routes/
 │   └── studentRoutes.js   # Express routes
 ├── validators/
@@ -34,7 +34,7 @@ src/
 ## Prerequisites
 
 - [Node.js](https://nodejs.org/) (v16+)
-- [MongoDB](https://www.mongodb.com/) running locally or a MongoDB Atlas URI
+- [MySQL](https://www.mysql.com/) server running locally (v5.7+ or 8.x)
 
 ## Setup Instructions
 
@@ -53,8 +53,17 @@ src/
    - Copy `.env.example` to `.env` and update if needed:
      ```
      PORT=5000
-     MONGODB_URI=mongodb://localhost:27017/student_crud_db
+     DB_HOST=localhost
+     DB_PORT=3306
+     DB_USER=root
+     DB_PASSWORD=
+     DB_NAME=student_crud_db
      ```
+   - Create the MySQL database:
+     ```sql
+     CREATE DATABASE student_crud_db;
+     ```
+     (Tables are auto-created by Sequelize on startup.)
 
 4. **Start the server**
    ```bash
@@ -103,7 +112,7 @@ src/
 {
   "success": true,
   "data": {
-    "_id": "...",
+    "id": 1,
     "name": "John Doe",
     "email": "john@example.com",
     "course": "B.Tech",

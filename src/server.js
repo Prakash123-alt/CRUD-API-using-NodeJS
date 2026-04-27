@@ -2,13 +2,13 @@ const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
 
-const connectDB = require("./config/db");
+const { connectDB } = require("./config/db");
 const studentRoutes = require("./routes/studentRoutes");
 const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
-// Connect to MongoDB
+// Connect to MySQL
 connectDB();
 
 // Middleware

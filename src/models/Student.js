@@ -1,32 +1,42 @@
-const mongoose = require("mongoose");
+const { DataTypes } = require("sequelize");
+const { sequelize } = require("../config/db");
 
-const studentSchema = new mongoose.Schema(
+const Student = sequelize.define(
+  "Student",
   {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
+    },
     name: {
-      type: String,
-      required: [true, "Name is required"],
-      trim: true,
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {
+        notEmpty: { msg: "Name is required" },
+      },
     },
     email: {
-      type: String,
-      required: [true, "Email is required"],
+      type: DataTypes.STRING,
+      allowNull: false,
       unique: true,
-      trim: true,
-      lowercase: true,
-      match: [
-        /^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/,
-        "Please provide a valid email address",
-      ],
+      validate: {
+        isEmail: { msg: "Please provide a valid email address" },
+        notEmpty: { msg: "Email is required" },
+      },
     },
     course: {
-      type: String,
-      required: [true, "Course is required"],
-      trim: true,
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {
+        notEmpty: { msg: "Course is required" },
+      },
     },
   },
   {
     timestamps: true,
+    tableName: "students",
   }
 );
 
-module.exports = mongoose.model("Student", studentSchema);
+module.exports = Student;

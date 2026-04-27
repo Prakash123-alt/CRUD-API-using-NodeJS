@@ -1,3 +1,4 @@
+const { Op } = require("sequelize");
 const Student = require("../models/Student");
 
 // @desc    Create a new student
@@ -17,19 +18,24 @@ exports.getAllStudents = async (req, res, next) => {
   try {
     const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
     const limit = Math.max(parseInt(req.query.limit, 10) || 10, 1);
-    const skip = (page - 1) * limit;
+    const offset = (page - 1) * limit;
 
     // Build search filter
-    const filter = {};
+    const where = {};
     if (req.query.search) {
-      const regex = new RegExp(req.query.search, "i");
-      filter.$or = [{ name: regex }, { email: regex }, { course: regex }];
+      where[Op.or] = [
+        { name: { [Op.like]: `%${req.query.search}%` } },
+        { email: { [Op.like]: `%${req.query.search}%` } },
+        { course: { [Op.like]: `%${req.query.search}%` } },
+      ];
     }
 
-    const [students, total] = await Promise.all([
-      Student.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit),
-      Student.countDocuments(filter),
-    ]);
+    const { count: total, rows: students } = await Student.findAndCountAll({
+      where,
+      order: [["createdAt", "DESC"]],
+      offset,
+      limit,
+    });
 
     res.json({
       success: true,
@@ -48,7 +54,7 @@ exports.getAllStudents = async (req, res, next) => {
 // @route   GET /students/:id
 exports.getStudentById = async (req, res, next) => {
   try {
-    const student = await Student.findById(req.params.id);
+    const student = await Student.findByPk(req.params.id);
     if (!student) {
       return res.status(404).json({ success: false, message: "Student not found" });
     }
@@ -62,13 +68,11 @@ exports.getStudentById = async (req, res, next) => {
 // @route   PUT /students/:id
 exports.updateStudent = async (req, res, next) => {
   try {
-    const student = await Student.findByIdAndUpdate(req.params.id, req.body, {
-      new: true,
-      runValidators: true,
-    });
+    const student = await Student.findByPk(req.params.id);
     if (!student) {
       return res.status(404).json({ success: false, message: "Student not found" });
     }
+    await student.update(req.body);
     res.json({ success: true, data: student });
   } catch (error) {
     next(error);
@@ -79,10 +83,11 @@ exports.updateStudent = async (req, res, next) => {
 // @route   DELETE /students/:id
 exports.deleteStudent = async (req, res, next) => {
   try {
-    const student = await Student.findByIdAndDelete(req.params.id);
+    const student = await Student.findByPk(req.params.id);
     if (!student) {
       return res.status(404).json({ success: false, message: "Student not found" });
     }
+    await student.destroy();
     res.json({ success: true, message: "Student deleted successfully" });
   } catch (error) {
     next(error);
